@@ -7,8 +7,8 @@
    (data is only kept inside your own browser).
    ============================================================ */
 window.PS_CONFIG = {
-  SUPABASE_URL: 'https://YOUR-PROJECT-REF.supabase.co',
-  SUPABASE_ANON_KEY: 'YOUR-ANON-PUBLIC-KEY',
+  SUPABASE_URL: 'https://qbfcnhyhkxllbqbbrnsl.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_Vbp982vTPjahVYH6Cr8_6w_9TZ-yxI_',
   WHATSAPP: '6282371280010',      // used for the "confirm via WhatsApp" button
   INSTAGRAM: 'pocket_story7'
 };
