@@ -147,6 +147,7 @@ footer{padding:34px 0;text-align:center;color:var(--muted);font-size:.88rem;bord
 .pc.more .d,.pc.more .pd{color:#faf5e9;opacity:.85}
 .pc.more .p{color:#faf5e9;font-size:1.35rem}
 .pc.more .sv{background:#faf5e9;color:var(--teal2);margin-top:10px;text-decoration:none}
+.rule{margin-top:18px;padding:16px 22px;border-radius:18px;background:#fff3cf;border:1px dashed #d9b64a;font-size:.93rem;line-height:1.75;text-align:center}.rule b{color:#087a6e}
 .incl{display:flex;flex-wrap:wrap;gap:8px 10px;justify-content:center;margin-top:30px}
 .incl span{font-size:.82rem;font-weight:500;padding:7px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
 @keyframes up{from{opacity:0;transform:translateY(18px)}}
@@ -238,6 +239,7 @@ footer{padding:34px 0;text-align:center;color:var(--muted);font-size:.88rem;bord
   <p class="from" id="from"></p>
   <div class="dep hidden" id="dep"><span>🔒</span><div><b>+ Deposit Rp1.000.000</b><br><small>Berlaku untuk penyewaan luar negeri.</small></div></div>
   <div class="pgrid" id="pgrid" aria-live="polite"></div>
+  <div class="rule" id="rule"></div>
   <div class="incl"><span>✓ Kamera Osmo Pocket 3</span><span>✓ Hard Case</span><span>✓ Kabel Type-C PD</span><span>✓ Wrist Strap</span><span>✓ Handle 1/4"</span><span>✓ SD Card 256GB</span></div>
   <div class="cta" style="justify-content:center;margin:30px 0 0"><a class="btn primary" href="register.html">Daftar Sekarang →</a></div>
 </div></section>
@@ -291,8 +293,8 @@ function f(n){return (n*1000).toLocaleString('id-ID')}
 function show(k){var a=D[k],o='';
 a.forEach(function(p,i){var n=i+1,s=a[0]*n-p;
 o+='<div class="pc" style="--i:'+i+'"><span class="d">'+n+' hari</span><div class="p"><small>Rp</small>'+f(p)+'</div><div class="pd">≈ Rp'+f(Math.round(p/n))+' / hari</div>'+(s>0?'<span class="sv">Hemat Rp'+f(s)+'</span>':'<span class="sv base">Tarif dasar</span>')+'</div>'});
-o+='<div class="pc more" style="--i:7"><span class="d">Lebih dari 7 hari</span><div class="p">Butuh lebih lama?</div><div class="pd">Sewa diperpanjang tersedia sesuai permintaan.</div><a class="sv" href="https://wa.me/6282371280010" target="_blank" rel="noopener">Hubungi kami →</a></div>';
-g.innerHTML=o;fr.innerHTML='Mulai dari <b>Rp'+f(a[0])+'</b> / hari';dep.classList.toggle('hidden',k!=='ln');
+o+='<div class="pc more" style="--i:7"><span class="d">Lebih dari 7 hari</span><div class="p">Butuh lebih lama?</div><div class="pd">Harga mulai lagi dari 1 hari dan naik tiap hari. Lihat contohnya di bawah.</div><a class="sv" href="https://wa.me/6282371280010" target="_blank" rel="noopener">Hubungi kami →</a></div>';
+g.innerHTML=o;const p7=a[6],ex=n=>{const q=Math.floor(n/7),r=n%7;return q*p7+(r?a[r-1]:0)};document.getElementById('rule').innerHTML='ℹ️ <b>Lebih dari 7 hari?</b> Harga dihitung per 7 hari (Rp'+f(p7)+'). Hari berikutnya <b>mulai lagi dari harga 1 hari</b> dan naik mengikuti daftar harga di atas setiap harinya.<br>Contoh: 8 hari = Rp'+f(ex(8))+' · 10 hari = Rp'+f(ex(10))+' · 14 hari = Rp'+f(ex(14))+'.';fr.innerHTML='Mulai dari <b>Rp'+f(a[0])+'</b> / hari';dep.classList.toggle('hidden',k!=='ln');
 sw.dataset.i=k==='ln'?1:0;sw.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.k===k)})}
 sw.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.k)})});show('dn')})();
 
