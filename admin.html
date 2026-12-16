@@ -101,14 +101,14 @@ const demo=!configured;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BASE=[['created_at','Tanggal'],['full_name','Nama Lengkap'],['whatsapp','WhatsApp'],['instagram','Instagram'],['email','Email'],['domicile','Domisili'],['rental_destination','Tujuan Sewa']];
 const DEST={domestic:'Dalam Negeri',international:'Luar Negeri'},PER=15;
-const QL={},QT={},HID=new Set(['tnc_version']),AGR=[],AGRG={},META={agreed_at:'Waktu Persetujuan',tnc_version:'Versi T&C'};CFG.chapters.forEach(c=>c.questions.forEach(q=>{if(q.type==='info')return;if(q.type==='daterange'){QL[q.key]=q.startLabel;QT[q.key]='date';QL[q.endKey]=q.endLabel;QT[q.endKey]='date';if(q.totalKey){QL[q.totalKey]=q.totalLabel||'Total Biaya Sewa';QT[q.totalKey]='text'}if(q.durationKey){QL[q.durationKey]=q.durationLabel||'Durasi Sewa';QT[q.durationKey]='text'}return}QL[q.key]=q.label;QT[q.key]=q.type;if(q.hideInTable)HID.add(q.key);if(q.agree){AGR.push(q.key);const g=c.showIf?c.showIf.equals:'all';(AGRG[g]=AGRG[g]||[]).push(q.key)}}));
+const QL={},QT={},HID=new Set(['tnc_version','personal_edited_at']),AGR=[],AGRG={},META={agreed_at:'Waktu Persetujuan',tnc_version:'Versi T&C',personal_edited_at:'Data pribadi terakhir diedit'};CFG.chapters.forEach(c=>c.questions.forEach(q=>{if(q.type==='info')return;if(q.type==='daterange'){QL[q.key]=q.startLabel;QT[q.key]='date';QL[q.endKey]=q.endLabel;QT[q.endKey]='date';if(q.totalKey){QL[q.totalKey]=q.totalLabel||'Total Biaya Sewa';QT[q.totalKey]='text'}if(q.durationKey){QL[q.durationKey]=q.durationLabel||'Durasi Sewa';QT[q.durationKey]='text'}return}QL[q.key]=q.label;QT[q.key]=q.type;if(q.hideInTable)HID.add(q.key);if(q.agree){AGR.push(q.key);const g=c.showIf?c.showIf.equals:'all';(AGRG[g]=AGRG[g]||[]).push(q.key)}}));
 const fmtD=v=>new Date(v+'T00:00:00Z').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 let rows=[],flt=[],cols=BASE,page=1;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3400)}
 const fmt=d=>new Date(d).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const day=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
 function val(r,k){if(k==='created_at')return fmt(r.created_at);if(k==='rental_destination')return DEST[r.rental_destination]||r.rental_destination||'';if(BASE.some(b=>b[0]===k))return r[k]==null?'':r[k];if(k==='_agree'){const a=r.answers||{},ks=AGRG[r.rental_destination]||[],n=ks.filter(x=>a[x]==='Ya').length;return n?(n===ks.length?'Lengkap':'Sebagian')+' ('+n+'/'+ks.length+')':''}
- const v=(r.answers||{})[k];if(v&&QT[k]==='date')return fmtD(v);if(v&&k==='agreed_at')return fmt(v);return Array.isArray(v)?v.join(', '):(v==null?'':v)}
+ const v=(r.answers||{})[k];if(v&&QT[k]==='date')return fmtD(v);if(v&&(k==='agreed_at'||k==='personal_edited_at'))return fmt(v);return Array.isArray(v)?v.join(', '):(v==null?'':v)}
 function buildCols(){const ok=k=>!BASE.some(b=>b[0]===k)&&!HID.has(k)&&QT[k]!=='info'&&k!=='price_info';const ex=new Set(Object.keys(QL).filter(ok));rows.forEach(r=>Object.keys(r.answers||{}).forEach(k=>{if(ok(k))ex.add(k)}));cols=BASE.concat([...ex].map(k=>[k,QL[k]||META[k]||k]));if(AGR.length)cols.push(['_agree','Persetujuan T&C'])}
 /* ---------- auth + data ---------- */
 async function boot(){
@@ -146,9 +146,9 @@ $('tb').addEventListener('click',e=>{const tr=e.target.closest('tr');if(tr)detai
 function detail(id){const r=rows.find(x=>String(x.id)===id);if(!r)return;const wa=String(r.whatsapp||'').replace(/\D/g,'');
  $('box').innerHTML=`<h3>${esc(r.full_name)}</h3><span class="bd ${r.rental_destination==='domestic'?'d':'i'}">${esc(DEST[r.rental_destination]||'')}</span><dl>${cols.concat([...HID].filter(k=>(r.answers||{})[k]!=null).map(k=>[k,QL[k]||META[k]||k])).map(c=>`<dt>${esc(c[1])}</dt><dd>${esc(val(r,c[0]))||'—'}</dd>`).join('')}</dl>
  <div style="margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)"><div style="font-size:.76rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Konfirmasi untuk pelanggan</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" id="cfPdf">📄 Unduh PDF</button><button class="btn ghost sm" id="cfPng">🖼️ Unduh PNG</button><button class="btn primary sm" id="cfWa">💬 Kirim via WhatsApp</button></div></div>
- <div class="row"><a class="btn primary sm" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}">WhatsApp</a><a class="btn ghost sm" target="_blank" rel="noopener" href="https://instagram.com/${encodeURIComponent(r.instagram||'')}">Instagram</a><a class="btn ghost sm" href="mailto:${esc(r.email)}">Email</a>${(r.answers||{}).rental_start_date&&(r.answers||{}).rental_end_date?'<button class="btn ghost sm" id="blk">🔒 Tutup tanggalnya</button>':''}<span class="sp"></span><button class="btn danger sm" id="del">Hapus</button><button class="btn ghost sm" id="cl">Tutup</button></div>`;
+ <div class="row"><a class="btn primary sm" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}">WhatsApp</a><a class="btn ghost sm" target="_blank" rel="noopener" href="https://instagram.com/${encodeURIComponent(r.instagram||'')}">Instagram</a><a class="btn ghost sm" href="mailto:${esc(r.email)}">Email</a>${(r.answers||{}).rental_start_date&&(r.answers||{}).rental_end_date?'<button class="btn ghost sm" id="blk">🔒 Tutup tanggalnya</button>':''}<button class="btn ghost sm" id="edP">✏️ Edit data pribadi</button><span class="sp"></span><button class="btn danger sm" id="del">Hapus</button><button class="btn ghost sm" id="cl">Tutup</button></div>`;
  $('mod').hidden=false;$('cl').onclick=()=>$('mod').hidden=true;
- $('cfPdf').onclick=e=>cfBusy(e.currentTarget,()=>confirmFile(r,'pdf'));$('cfPng').onclick=e=>cfBusy(e.currentTarget,()=>confirmFile(r,'png'));$('cfWa').onclick=e=>cfBusy(e.currentTarget,()=>confirmWA(r));
+ $('cfPdf').onclick=e=>cfBusy(e.currentTarget,()=>confirmFile(r,'pdf'));$('cfPng').onclick=e=>cfBusy(e.currentTarget,()=>confirmFile(r,'png'));$('cfWa').onclick=e=>cfBusy(e.currentTarget,()=>confirmWA(r));$('edP').onclick=()=>editPersonal(r);
  if($('blk'))$('blk').onclick=async()=>{const a=r.answers,days=rangeDays(a.rental_start_date,a.rental_end_date);if(await setBlocked(days,r.full_name)){toast(days.length+' tanggal ditandai tidak tersedia');$('mod').hidden=true}};
  $('del').onclick=async()=>{if(!confirm('Hapus pendaftaran '+r.full_name+'? Tindakan ini tidak bisa dibatalkan.'))return;
   if(demo){localStorage.setItem('ps_demo_regs',JSON.stringify(rows.filter(x=>x!==r)))}
@@ -244,6 +244,28 @@ async function confirmWA(r){try{const cv=await voucherCanvas(r),blob=await pngBl
  if(mobile&&navigator.canShare){const f=new File([blob],name,{type:'image/png'});if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:msg});return}catch(e){if(e&&e.name==='AbortError')return}}}
  save(blob,name);window.open('https://wa.me/'+String(r.whatsapp||'').replace(/\D/g,'')+'?text='+encodeURIComponent(msg),'_blank');toast('Gambar sudah diunduh. Lampirkan ke chat WhatsApp yang terbuka.')}catch(e){console.error(e);toast('Gagal membuat konfirmasi. Pastikan internet aktif agar library export termuat.')}}
 async function cfBusy(btn,fn){const t=btn.textContent;btn.disabled=true;btn.textContent='Membuat…';try{await fn()}finally{btn.disabled=false;btn.textContent=t}}
+/* ---------- edit personal information (Chapter 1 only) ---------- */
+const normTel=s=>{let d=String(s).replace(/[^\d+]/g,'');if(d[0]==='+')return '+'+d.slice(1).replace(/\D/g,'');d=d.replace(/\D/g,'');if(d[0]==='0')return '+62'+d.slice(1);if(d.startsWith('62'))return '+'+d;if(d[0]==='8')return '+62'+d;return '+'+d};
+const normIg=s=>String(s).trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/^@/,'').replace(/[\/?#].*$/,'');
+function editPersonal(r){
+ const f=(k,l,v,x)=>`<div class="field" style="margin-bottom:14px"><label for="e_${k}" style="display:block;font-weight:600;font-size:.85rem;margin-bottom:5px">${l}</label><input class="in" id="e_${k}" value="${esc(v)}" ${x||''}><p class="err" id="ee_${k}"></p></div>`;
+ $('box').innerHTML='<h3>Edit Informasi Pribadi</h3><p style="color:var(--muted);font-size:.88rem;margin:4px 0 18px">Hanya data pribadi (Chapter 1) yang bisa diubah. Detail sewa dan persetujuan tidak berubah.</p>'
+  +f('full_name','Nama Lengkap',r.full_name,'maxlength="120"')+f('whatsapp','Nomor WhatsApp',r.whatsapp,'inputmode="tel"')+f('instagram','Username Instagram (tanpa @)',r.instagram,'autocapitalize="off"')+f('email','Alamat Email',r.email,'maxlength="160" type="email"')+f('domicile','Domisili',r.domicile,'maxlength="120"')
+  +'<div class="row"><button class="btn primary sm" id="esave">Simpan perubahan</button><button class="btn ghost sm" id="ecancel">Batal</button></div>';
+ $('ecancel').onclick=()=>detail(String(r.id));$('e_full_name').focus();
+ $('esave').onclick=async()=>{const v={};['full_name','whatsapp','instagram','email','domicile'].forEach(k=>v[k]=$('e_'+k).value.trim());const e={};
+  if(v.full_name.length<2)e.full_name='Nama minimal 2 karakter.';
+  v.whatsapp=normTel(v.whatsapp);if(!/^\+\d{8,16}$/.test(v.whatsapp))e.whatsapp='Nomor belum valid. Contoh: 0812 3456 7890';
+  v.instagram=normIg(v.instagram);if(!/^[A-Za-z0-9._]{1,30}$/.test(v.instagram))e.instagram='Hanya huruf, angka, titik, dan underscore.';
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email))e.email='Format email belum benar.';
+  if(v.domicile.length<2)e.domicile='Domisili minimal 2 karakter.';
+  ['full_name','whatsapp','instagram','email','domicile'].forEach(k=>{$('ee_'+k).textContent=e[k]||''});
+  const bad=Object.keys(e)[0];if(bad){$('e_'+bad).focus();return}
+  if(!Object.keys(v).some(k=>v[k]!==r[k])){toast('Tidak ada perubahan.');detail(String(r.id));return}
+  const answers=Object.assign({},r.answers||{},{personal_edited_at:new Date().toISOString()});$('esave').disabled=true;$('esave').textContent='Menyimpan…';
+  if(demo){const all=JSON.parse(localStorage.getItem('ps_demo_regs')||'[]'),i=all.findIndex(x=>String(x.id)===String(r.id));if(i>=0)Object.assign(all[i],v,{answers});localStorage.setItem('ps_demo_regs',JSON.stringify(all))}
+  else{const {data,error}=await sb.from('registrations').update(Object.assign({},v,{answers})).eq('id',r.id).select();if(error||!data||!data.length){toast('Gagal menyimpan: '+(error?error.message:'tidak ada izin mengubah data'));$('esave').disabled=false;$('esave').textContent='Simpan perubahan';return}}
+  await load();detail(String(r.id));toast('Data pribadi berhasil diperbarui')}}
 boot();
 })();
 </script></body></html>
