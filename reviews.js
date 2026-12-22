@@ -120,7 +120,7 @@
       + '<div class="rv-fld"><label for="rvName">Nama</label><input class="in" id="rvName" maxlength="60" placeholder="Nama atau inisial" autocomplete="name"><p class="rv-err" id="eName"></p></div>'
       + '<div class="rv-fld"><span class="l">Rating</span><div class="rv-pick" id="rvPick" role="radiogroup" aria-label="Rating bintang">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" role="radio" aria-checked="false" aria-label="' + n + ' bintang" data-r="' + n + '">★</button>'; }).join('') + '<span class="rv-lbl" id="rvLbl"></span></div><p class="rv-err" id="eRate"></p></div>'
       + '<div class="rv-fld"><label for="rvCom">Komentar</label><textarea class="in" id="rvCom" maxlength="1000" placeholder="Bagaimana pengalaman sewa kamu?"></textarea><p class="rv-hint"><span class="rv-err" id="eCom" style="margin:0"></span><span id="rvCnt2">0/1000</span></p></div>'
-      + '<div class="rv-fld"><span class="l">Foto bukti (opsional, maks. 3)</span><div class="rv-drop" id="rvDrop"><b>Pilih foto</b> atau tarik ke sini<br><small>Screenshot/foto, otomatis dikecilkan</small></div><input type="file" id="rvFile" accept="image/*" multiple hidden><div class="rv-prev" id="rvPrev"></div><p class="rv-err" id="eImg"></p></div>'
+      + '<div class="rv-fld"><span class="l">Foto bukti (opsional, maks. 3)</span><div class="rv-drop" id="rvDrop"><b>Pilih foto</b> atau tarik ke sini<br><small>Screenshot atau foto, maks. 10 MB per foto</small></div><input type="file" id="rvFile" accept="image/*" multiple hidden><div class="rv-prev" id="rvPrev"></div><p class="rv-err" id="eImg"></p></div>'
       + '<div class="rv-fld"><label for="rvCode">Kode pendaftaran (opsional)</label><input class="in" id="rvCode" maxlength="24" placeholder="mis. PS-3F2A91C4"><p class="rv-hint"><span>Ada di konfirmasi yang kami kirim. Membantu admin memverifikasi ulasanmu.</span></p></div>'
       + '<input type="text" id="rvHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">'
       + '<p class="rv-err" id="eForm" role="alert"></p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" id="rvSend">Kirim Ulasan</button><button class="btn ghost" id="rvCancel" type="button">Batal</button></div>';
@@ -133,7 +133,7 @@
     arr.forEach(function (f) {
       if (files.length >= 3) { $('eImg').textContent = 'Maksimal 3 foto.'; return; }
       if (!/^image\//.test(f.type)) { $('eImg').textContent = 'Hanya file gambar.'; return; }
-      if (f.size > 15 * 1024 * 1024) { $('eImg').textContent = 'Ukuran foto terlalu besar (maks. 15 MB).'; return; }
+      if (f.size > 10 * 1024 * 1024) { $('eImg').textContent = 'Ukuran foto terlalu besar (maks. 10 MB per foto).'; return; }
       files.push({ file: f, url: URL.createObjectURL(f) });
     }); paintPrev();
   }
@@ -141,10 +141,10 @@
     return new Promise(function (res, rej) {
       var img = new Image(), u = URL.createObjectURL(file);
       img.onload = function () {
-        URL.revokeObjectURL(u); var mx = demo ? 800 : 1280, s = Math.min(1, mx / Math.max(img.width, img.height));
+        URL.revokeObjectURL(u); var mx = demo ? 800 : 1920, s = Math.min(1, mx / Math.max(img.width, img.height));
         var c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
         var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
-        c.toBlob(function (b) { b ? res(b) : rej(new Error('compress')); }, 'image/jpeg', demo ? .7 : .82);
+        c.toBlob(function (b) { b ? res(b) : rej(new Error('compress')); }, 'image/jpeg', demo ? .7 : .85);
       };
       img.onerror = function () { URL.revokeObjectURL(u); rej(new Error('Foto tidak bisa dibaca')); }; img.src = u;
     });
