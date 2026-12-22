@@ -188,13 +188,14 @@ footer{padding:34px 0;text-align:center;color:var(--muted);font-size:.88rem;bord
 .it.on{transform:translateZ(calc(var(--z) + 90px))}
 .it.on img{transform:perspective(800px) translate(var(--tx,0px),var(--ty,0px)) rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg)) scale(1.22);filter:drop-shadow(0 0 18px rgba(14,156,140,.7)) drop-shadow(0 20px 16px rgba(20,58,55,.3));transition:transform .15s ease-out,filter .3s}
 .it.on .pin{transform:translate(-50%,-50%) translateZ(40px) scale(1.15)}
+#paket{contain:paint}.hero{contain:paint}
 .rv0{opacity:0}.rv0.rvd{opacity:1;animation:rvin .85s cubic-bezier(.2,.8,.2,1) backwards}@keyframes rvin{from{opacity:0;transform:translateY(36px)}}@media(prefers-reduced-motion:reduce){.rv0{opacity:1}.rv0.rvd{animation:none}}
 </style>
 </head>
 <body>
 <header><div class="wrap nav">
   <a href="#top" class="logo"><span class="lg" role="img" aria-label="Logo Pocket Story"></span>Pocket Story</a>
-  <nav class="links"><a href="#paket">Paket</a><a href="#harga">Harga</a><a href="#cara">Cara Sewa</a><a href="#kontak">Kontak</a>
+  <nav class="links"><a href="#paket">Paket</a><a href="#harga">Harga</a><a href="#cara">Cara Sewa</a><a href="#ulasan">Ulasan</a><a href="#kontak">Kontak</a>
   <a class="btn primary sm" href="register.html">Daftar</a></nav>
 </div></header>
 
@@ -253,6 +254,8 @@ footer{padding:34px 0;text-align:center;color:var(--muted);font-size:.88rem;bord
   </div>
 </div></section>
 
+<section id="ulasan" class="alt"></section>
+
 <section style="padding-top:0"><div class="wrap"><div class="book">
   <h2>Siap Mengabadikan Momenmu?</h2>
   <p>Daftar online sekarang dan kami akan segera menghubungimu.</p>
@@ -307,5 +310,7 @@ it.style.setProperty('--ry',(x*26)+'deg');it.style.setProperty('--rx',(-y*26)+'d
 function rs(){['--ry','--rx','--tx','--ty'].forEach(function(k){it.style.removeProperty(k)})}
 it.addEventListener('pointermove',mv);it.addEventListener('pointerleave',rs);it.addEventListener('pointerup',function(e){if(e.pointerType!=='mouse'){rs();it.classList.remove('on')}});it.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'){it.classList.add('on');mv(e)}})})})();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>document.write('<script src="supabase-config.js?v='+Date.now()+'"><\/script><script src="reviews.js?v='+Date.now()+'"><\/script>')</script>
 <script>(function(){if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;var q=document.querySelectorAll('.head,.feats .card,.steps .card,.contact .card,.book,.inc>div:first-child,#harga .sw,#harga .from,#harga .incl');q.forEach(function(e){e.classList.add('rv0')});var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){var e=en.target,i=[].indexOf.call(e.parentNode.children,e);e.style.animationDelay=(i%4)*90+'ms';e.classList.add('rvd');io.unobserve(e)}})},{threshold:.12});q.forEach(function(e){io.observe(e)})})();</script></body>
 </html>
