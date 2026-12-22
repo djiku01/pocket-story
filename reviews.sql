@@ -71,10 +71,12 @@ $$;
 revoke all on function public.review_stats() from public;
 grant execute on function public.review_stats() to anon, authenticated;
 
--- storage bucket for the proof photos (public read, max 2 MB, images only)
+-- (already ran an older version? just re-run this file, or run only:
+--  update storage.buckets set file_size_limit = 10485760 where id = 'review-images';)
+-- storage bucket for the proof photos (public read, max 10 MB per photo, images only)
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('review-images', 'review-images', true, 2097152, array['image/jpeg','image/png','image/webp'])
-on conflict (id) do update set public = true, file_size_limit = 2097152,
+values ('review-images', 'review-images', true, 10485760, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set public = true, file_size_limit = 10485760,
   allowed_mime_types = array['image/jpeg','image/png','image/webp'];
 
 drop policy if exists "anon upload review images" on storage.objects;
